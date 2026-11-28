@@ -135,7 +135,7 @@ a small, generic image operation. Re-implement it independently (pyvips
   all the licence requires. Map imagery rendered from the cache is Jagex
   content. Keep it out of anything public unless that is cleared separately.
 - **Version pinning.** The fork must match the `net.runelite:cache` it
-  links against, so this build pins `1.13.6`. The tooling's own
+  links against, so this build pins `1.13.8`. The tooling's own
   `latest.release` is unaffected. `scripts/bump-runelite` (daily, `bump-runelite.yml`)
   moves this pin and `routing-layers/plugin.json`'s to the version osrs-planner pins.
   When upstream `MapImageDumper` changed in between, its PR is a draft with the
