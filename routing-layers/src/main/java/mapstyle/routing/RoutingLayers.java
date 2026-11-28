@@ -123,7 +123,11 @@ public final class RoutingLayers
 		{
 			if (type.hasResourcePath())
 			{
-				resources.put(type.getResourcePath(), resource(type.getResourcePath()));
+				// A type can load several files, joined by commas (a hand-written one and a generated one).
+				for (String path : type.getResourcePath().split(","))
+				{
+					resources.put(path, resource(path));
+				}
 			}
 		}
 		manifest.addProperty("transportSha256", contentHash(resources));
