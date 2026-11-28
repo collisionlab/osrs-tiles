@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Opens, or refreshes, a PR moving this repository's RuneLite pins to the version osrs-planner pins
+# (its gradle.properties, which follows RuneLite's latest release): build.gradle's cache library for the
+# renderer, and routing-layers/plugin.json's client for the plugin the routing layers build. When
+# upstream MapImageDumper changed between the two versions the PR is a draft, with the diff, since
+# StyledMapImageDumper is a fork of it; check-golden still has to find standard.png == runelite.png.
+# check.yml merges collisionlab-bot's ready pin/* PRs once the checks pass. A PR someone has pushed
+# fixes to is left alone until it is merged or closed.
+#
+#   scripts/bump-runelite     (from a checkout of main, in the dev shell;
+#                              GH_TOKEN: collisionlab-bot, osrs-tiles)
+set -euo pipefail
+
+repo=collisionlab/osrs-tiles
+branch=pin/runelite
+bot=collisionlab-bot
+dumper=cache/src/main/java/net/runelite/cache/MapImageDumper.java
+fork=src/main/java/mapstyle/StyledMapImageDumper.java
+
+target=$(gh api repos/collisionlab/osrs-planner/contents/gradle.properties -H 'Accept: application/vnd.github.raw' |
+  sed -n 's/^runeLiteVersion=//p')
+if ! [[ "$target" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+  echo "unexpected RuneLite version '$target' in osrs-planner's gradle.properties" >&2
+  exit 1
+fi
+current=$(sed -n "s/^def runeLiteVersion = '\(.*\)'$/\1/p" build.gradle)
+layers=$(jq -r .runeLiteVersion routing-layers/plugin.json)
+if [ "$current" = "$target" ] && [ "$layers" = "$target" ]; then
+  echo "RuneLite is already the planner's $target"
+  exit 0
+fi
+
+if git fetch -q origin "$branch" 2>/dev/null; then
+  if git log --format=%an "HEAD..FETCH_HEAD" | grep -qv "^$bot\$"; then
+    echo "$branch has commits from someone other than $bot; leaving it alone"
+    exit 0
+  fi
+fi
+
+# The fork's upstream, at both ends.
+work=$(mktemp -d)
+raw=https://raw.githubusercontent.com/runelite/runelite
+curl -fsS "$raw/runelite-parent-$current/$dumper" -o "$work/old.java"
+curl -fsS "$raw/runelite-parent-$target/$dumper" -o "$work/new.java"
+dumper_diff=$(diff -u --label "MapImageDumper $current" --label "MapImageDumper $target" "$work/old.java" "$work/new.java" || true)
+
+git switch -q -C "$branch"
+sed -i "s/^def runeLiteVersion = '.*'$/def runeLiteVersion = '$target'/" build.gradle
+jq -c --arg v "$target" '.runeLiteVersion = $v' routing-layers/plugin.json > "$work/plugin.json"
+mv "$work/plugin.json" routing-layers/plugin.json
+sed -i "s/links against, so this build pins \`[0-9.]*\`\./links against, so this build pins \`$target\`./" README.md
+if [ -z "$dumper_diff" ]; then
+  # Still the same upstream class: record the version it was checked against.
+  sed -i "s/, unchanged in [0-9.]*\. Changes:/, unchanged in $target. Changes:/" "$fork"
+fi
+git -c user.name="$bot" -c user.email="$bot@users.noreply.github.com" \
+  commit -q -am "Update RuneLite to $target"
+git push -q -f origin "$branch"
+
+title="Update RuneLite to $target"
+if [ -z "$dumper_diff" ]; then
+  dumper_note="Upstream \`MapImageDumper\` is unchanged between \`$current\` and \`$target\`, so the fork's header now says $target."
+else
+  dumper_note=$(cat <<NOTE
+**Needs a person:** upstream \`MapImageDumper\` changed between \`$current\` and \`$target\`, and \`StyledMapImageDumper\` is a fork of it. Carry the changes into the fork (and its "unchanged in" header), then mark this ready.
+
+\`\`\`diff
+$(printf '%s\n' "$dumper_diff" | head -200)
+\`\`\`
+NOTE
+)
+fi
+body=$(cat <<BODY
+Moves RuneLite to \`$target\`, the version [osrs-planner](https://github.com/collisionlab/osrs-planner) pins:
+
+- \`build.gradle\` (the renderer's \`net.runelite:cache\`): \`$current\` → \`$target\`
+- \`routing-layers/plugin.json\` (the plugin's client for the routing layers): \`$layers\` → \`$target\`
+- Changes: https://github.com/runelite/runelite/compare/runelite-parent-$current...runelite-parent-$target
+
+$dumper_note
+
+\`check-golden\` re-renders the examples and checks \`standard.png == runelite.png\`. Merging publishes a new tiles version, which the insets run pins in the planner. A ready PR merges itself once the checks pass. If they fail, push fixes to \`$branch\`; this job won't overwrite them.
+BODY
+)
+pr=$(gh pr list --repo "$repo" --head "$branch" --state open --json number --jq '.[0].number // empty')
+if [ -n "$pr" ]; then
+  gh pr edit "$pr" --repo "$repo" --title "$title" --body "$body"
+  # A draft only while the fork needs a person.
+  if [ -n "$dumper_diff" ]; then
+    gh pr ready --undo "$pr" --repo "$repo" 2>/dev/null || true
+  else
+    gh pr ready "$pr" --repo "$repo" 2>/dev/null || true
+  fi
+else
+  gh pr create --repo "$repo" --base main --head "$branch" --title "$title" --body "$body" ${dumper_diff:+--draft}
+fi

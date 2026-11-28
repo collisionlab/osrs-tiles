@@ -34,7 +34,8 @@ jobs:
       - name: Compile cache extractor, renderer and collision dumper
         run: nix develop -c gradle test compileCollisionJava
 
-  # collisionlab-bot's pin/* PRs (scripts/bump-tooling) merge themselves once both checks pass.
+  # collisionlab-bot's pin/* PRs (scripts/bump-tooling, scripts/bump-runelite) merge themselves once both
+  # checks pass, unless they are drafts.
   merge-pin:
     needs: [golden, insets]
     if: >-

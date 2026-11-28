@@ -136,8 +136,11 @@ a small, generic image operation. Re-implement it independently (pyvips
   content. Keep it out of anything public unless that is cleared separately.
 - **Version pinning.** The fork must match the `net.runelite:cache` it
   links against, so this build pins `1.13.6`. The tooling's own
-  `latest.release` is unaffected. When bumping, re-diff the fork against
-  upstream `MapImageDumper` and confirm `runelite.png == standard.png` again.
+  `latest.release` is unaffected. `scripts/bump-runelite` (daily, `bump-runelite.yml`)
+  moves this pin and `routing-layers/plugin.json`'s to the version osrs-planner pins.
+  When upstream `MapImageDumper` changed in between, its PR is a draft with the
+  diff: carry the changes into the fork, then mark it ready. `check-golden`
+  confirms `runelite.png == standard.png` either way.
 - **XTEAs.** openrs2 reports zero keys for recent OSRS caches, and the
   tooling's `keys.json` is `[]`, but locations still decode. Current map
   squares are evidently not encrypted. Older caches will need their real
