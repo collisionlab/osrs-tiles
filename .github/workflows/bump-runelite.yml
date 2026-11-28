@@ -1,0 +1,39 @@
+name: bump-runelite
+
+# Daily, after the planner's RuneLite bump (05:47) has had time to merge: move build.gradle's and
+# routing-layers/plugin.json's RuneLite to the version the planner pins, in a collisionlab-bot
+# pin/runelite PR, which check.yml merges once the checks pass (a draft when the renderer's fork needs
+# a person). Merging it publishes a new tiles version (publish.yml watches build.gradle).
+on:
+  schedule:
+    - cron: "20 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-runelite
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: bot
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          owner: collisionlab
+          repositories: osrs-tiles
+      # The bot's token, so its push and PR start the checks (pushes with GITHUB_TOKEN don't).
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.bot.outputs.token }}
+      - uses: cachix/install-nix-action@v31
+      - name: Bump
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: nix develop -c scripts/bump-runelite
