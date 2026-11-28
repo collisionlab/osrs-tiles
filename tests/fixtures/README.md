@@ -5,7 +5,8 @@ commit `66b1bff`, not deployable assets or weekly snapshots.
 annotations: the original 280, plus those added on 2026-10-19 and 2026-10-20
 (from cache 2740) when every reachable component became required, and on
 2026-10-21 the pieces cuts separated, and the
-components named since (taken from the published catalogue of the time). `anchors.json`
+components named since (taken from the published catalogue of the time; most recently
+bundle `cd74d9e9c5a23eea85024294` on 2026-11-28). `anchors.json`
 retains the required component IDs (`reachableRegionIds`, and the older
 `insetRegionIds`), only the connections cited as evidence, and each required
 component's default anchor (`regions`, from bundle `f25d6bfed0e23d5ae96e064c`'s
