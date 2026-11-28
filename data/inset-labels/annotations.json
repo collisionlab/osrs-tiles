@@ -9388,6 +9388,233 @@
           "reason": "Transport rows landing here and source places inside it."
         }
       ]
+    },
+    {
+      "key": "lizardman-caves",
+      "name": "Lizardman Caves",
+      "status": "named",
+      "reason": "Named from the transport rows that land in this component and the source places inside it; static agent review of the data, not in-game verification.",
+      "components": [
+        {
+          "componentId": "p0-1298-9957-c94a93da09",
+          "seed": [
+            1305,
+            9973,
+            0
+          ],
+          "evidence": [
+            "s-7a68ae51c2bae389",
+            "s-440bcf12d2360603",
+            "c-00ba44f650fefa3e",
+            "c-041bdddd74e337c6",
+            "c-077dbe40d24048a0",
+            "c-0f73ad484399cc53",
+            "c-11918965146f0b12",
+            "c-450514aebe3fdc55",
+            "c-4f6831e736e99df3",
+            "c-4fd1dd98018af722",
+            "c-550119b75c6fcd80",
+            "c-7ba1c04f8b391163",
+            "c-7cffa3a5182db166",
+            "c-8f5bec8d22dc84a4",
+            "c-b28bfe2789aaeda5",
+            "c-c29937b74fcdfb7c",
+            "c-c369eecc4336eaef",
+            "c-d4c245c07a222e1c",
+            "c-db5ca24397af53f4",
+            "c-e0ed76168f5d9f9c",
+            "c-e70232f257229269",
+            "c-eb359ac071eff5d1",
+            "c-ef53b93c327f98c8"
+          ],
+          "reason": "The Lizardman lair entrance lands here and both Lizardman Caves source places lie inside it."
+        },
+        {
+          "componentId": "p0-1284-9950-68aa87a295",
+          "seed": [
+            1295,
+            9959,
+            0
+          ],
+          "evidence": [
+            "c-041bdddd74e337c6",
+            "c-e70232f257229269"
+          ],
+          "reason": "Shaman room off the main cave, reached by the Squeeze-through Crevice pair (upstream 'Lizardman Caves shaman crevices')."
+        },
+        {
+          "componentId": "p0-1300-9943-8051e1631a",
+          "seed": [
+            1305,
+            9953,
+            0
+          ],
+          "evidence": [
+            "c-4f6831e736e99df3",
+            "c-7ba1c04f8b391163"
+          ],
+          "reason": "Shaman room off the main cave, reached by the Squeeze-through Crevice pair (upstream 'Lizardman Caves shaman crevices')."
+        },
+        {
+          "componentId": "p0-1316-9945-6a52e1ffad",
+          "seed": [
+            1318,
+            9956,
+            0
+          ],
+          "evidence": [
+            "c-450514aebe3fdc55",
+            "c-d4c245c07a222e1c"
+          ],
+          "reason": "Shaman room off the main cave, reached by the Squeeze-through Crevice pair (upstream 'Lizardman Caves shaman crevices')."
+        },
+        {
+          "componentId": "p0-1322-9961-c80a85026b",
+          "seed": [
+            1323,
+            9966,
+            0
+          ],
+          "evidence": [
+            "c-077dbe40d24048a0",
+            "c-ef53b93c327f98c8"
+          ],
+          "reason": "Shaman room off the main cave, reached by the Squeeze-through Crevice pair (upstream 'Lizardman Caves shaman crevices')."
+        }
+      ]
+    },
+    {
+      "key": "lizardman-temple",
+      "name": "Lizardman Temple",
+      "status": "named",
+      "reason": "Named from the transport rows that land in this component and the source places inside it; static agent review of the data, not in-game verification.",
+      "components": [
+        {
+          "componentId": "p0-1289-10054-82868cda09",
+          "seed": [
+            1292,
+            10057,
+            0
+          ],
+          "evidence": [
+            "s-ecac608b09aab946",
+            "c-977fe8eedbfb75ee",
+            "c-f0b9bf6e56e13fe6"
+          ],
+          "reason": "Entrance room reached by an 'Enter Lizard dwelling' row in the Lizardman Settlement (upstream 'Lizardman Temple entrances'); the Lizardman Temple source place is beside it."
+        },
+        {
+          "componentId": "p0-1309-10083-3a12b3aced",
+          "seed": [
+            1312,
+            10086,
+            0
+          ],
+          "evidence": [
+            "s-ecac608b09aab946",
+            "c-07752f4b6ee15dbb",
+            "c-544ba71b1b0f3f7a"
+          ],
+          "reason": "Entrance room reached by an 'Enter Lizard dwelling' row in the Lizardman Settlement (upstream 'Lizardman Temple entrances'); the Lizardman Temple source place is beside it."
+        },
+        {
+          "componentId": "p0-1311-10060-f6d5db1677",
+          "seed": [
+            1314,
+            10063,
+            0
+          ],
+          "evidence": [
+            "s-ecac608b09aab946",
+            "c-39175a8278fc228f",
+            "c-3d37627904c0eb70"
+          ],
+          "reason": "Entrance room reached by an 'Enter Lizard dwelling' row in the Lizardman Settlement (upstream 'Lizardman Temple entrances'); the Lizardman Temple source place is beside it."
+        },
+        {
+          "componentId": "p0-1327-10066-2da2092d07",
+          "seed": [
+            1330,
+            10069,
+            0
+          ],
+          "evidence": [
+            "s-ecac608b09aab946",
+            "c-80635f3571ea69e1",
+            "c-9b1fdd16deecf623"
+          ],
+          "reason": "Entrance room reached by an 'Enter Lizard dwelling' row in the Lizardman Settlement (upstream 'Lizardman Temple entrances'); the Lizardman Temple source place is beside it."
+        }
+      ]
+    },
+    {
+      "key": "brine-rat-cavern",
+      "name": "Brine Rat Cavern",
+      "status": "named",
+      "reason": "Named from the transport rows that land in this component and the source places inside it; static agent review of the data, not in-game verification.",
+      "components": [
+        {
+          "componentId": "p0-2688-10116-f7494b62ee",
+          "seed": [
+            2696,
+            10120,
+            0
+          ],
+          "evidence": [
+            "s-22b2bc3639adc070",
+            "c-e77b3a9bafa3d924"
+          ],
+          "reason": "The Olaf's Quest dig lands here and its boulder exit leaves it; the 'Brine Rat Cavern (Olaf's Quest)' source place lies inside it."
+        }
+      ]
+    },
+    {
+      "key": "brimhaven-dungeon-upper-level",
+      "name": "Brimhaven Dungeon – upper level",
+      "status": "named",
+      "reason": "Named from the transport rows that land in this component and the source places inside it; static agent review of the data, not in-game verification.",
+      "components": [
+        {
+          "componentId": "p2-2625-9473-9ec1fde100",
+          "seed": [
+            2636,
+            9510,
+            2
+          ],
+          "evidence": [
+            "s-77996ffe4196dac2",
+            "c-10c206676cf195b9",
+            "c-3137e8d9dd19f303",
+            "c-3f48193537b2f98d",
+            "c-76796f0e7135814b",
+            "c-8e363be6b2c0947c",
+            "c-8f9510ea7bbf66fc",
+            "c-aa24b785a76839f5"
+          ],
+          "reason": "Reached by stairs and the 87 Agility vine from Brimhaven Dungeon (plugin ede4f6ab); the baby green dragons source place lies inside it."
+        }
+      ]
+    },
+    {
+      "key": "the-graveyard-cave",
+      "name": "The Graveyard – cave",
+      "status": "named",
+      "reason": "Named from the upstream 'Graveyard cave' transport rows (plugin #988) and the OSRS Wiki's The Graveyard quest, whose cave is on the islands west of Weiss in the Northern Ocean; static review, not in-game verification.",
+      "components": [
+        {
+          "componentId": "p0-2657-10472-15de0503ea",
+          "seed": [
+            2719,
+            10482,
+            0
+          ],
+          "evidence": [
+            "c-56d64871973c9ebc",
+            "c-c4326c918ab0206b"
+          ],
+          "reason": "The cave entrance at 2803, 3994 lands here and the cave exit leaves it."
+        }
+      ]
     }
   ]
 }
