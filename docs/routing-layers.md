@@ -70,6 +70,8 @@ The output directory is `<output>/<24-hex-content-address>/`:
   the component's index in `componentPalette`.
 - `components/[p<plane>/]<z>/<x>/<y>.png`: the components as a tile pyramid (below).
 - `blocked/[p<plane>/]<z>/<x>/<y>.png`: blocked ground as a tile pyramid (below).
+- `sea-areas/`, `boat-reach/`, `sea-wide/` and `sailing/`: the plugin's sea, its moorings and its stored
+  legs, when its collision map has a sailing layer (see [Sailing](#sailing)).
 - `crossings.json`: the full graph's effective crossings, for offline analysis.
 - `unreachable.json`: every structurally unreachable natural component that isn't an expanse, the areas
   nothing reaches: `plane`, `tiles`, exclusive-max `bounds` and a `representative` tile of it. The
@@ -110,6 +112,41 @@ at any zoom without reading a square: every tile of a collision-bearing square t
 left out. Where a pixel covers several game tiles (zooms 7–3) its alpha says what share of those with
 collision are blocked, in four steps (alpha 70, 105, 125, 140), so walkable regions still show through
 from far out. The PNGs are 4-bit paletted, about 500 bytes each; cache 2746 has 8,326, 6.6 MB in all.
+
+## Sailing
+
+When the plugin's collision map has a `sailing/` layer (Skretzo/shortest-path#1016, built by the
+tooling's `sailingData` task), the release adds it for the workbench's sailing layers, and the manifest
+gains `sailing`: the mooring count, the docking range, the nearby patches' size, the layer's `inputs`
+fingerprint, each kind's stored leg count, the restricted areas in the plugin's order, and the classes
+and colours of the three pyramids. The routing graph is built with the moorings' land tiles joined, as
+production builds it (`AStarRoutingStaticProvider`), so islands reached only by boat are in the search
+graph, not unreachable. Everything is read through the plugin's own classes (`SailingExport` sits in its
+package to read the package-private parts); nothing is worked out here.
+
+- `sea-areas/[p<plane>/]<z>/<x>/<y>.png`: every sea tile as open water or its restricted area
+  (`SeaArea`, entered only with a part fitted). `sailing.seaAreas.classes` names them: `open`, then
+  the areas in the plugin's order.
+- `boat-reach/…png`: every sea tile by the set of boat kinds that can be on it with every part their
+  kind takes (the layer's "fits" bits). Class `i` is the set with bit set `i` (raft 1, skiff 2, sloop 4),
+  `none` for sea no kind can be on. A raft takes no keel or inoculation station, so crystal-flecked and
+  fetid water show as skiff+sloop.
+- `sea-wide/…png`: every sea tile by the set of kinds for which it is wide (no hull check on a move
+  over it), classed like `boat-reach/`.
+- `sailing/moorings.json`: each mooring's id, name, land and berth tiles, the kinds that fit, its skill,
+  quest and varbit requirements, dock id, shipwright, and per kind (every part fitted) `castOff`, the
+  tiles of the docking box the boat can cast off from, as a string of `0`/`1` a row at a time from the
+  box's south-west corner (`2 × dockingRange + 1` a side), and `legsTo`, how many moorings it has
+  stored legs to.
+- `sailing/legs/<id>.json`: every stored leg from mooring `id`, one per set of parts that changes the
+  path: `kind`, `to`, `ticks` at the fastest hull speed, `areas` (a bit per restricted area),
+  the turning-weighted `cost` the plugin picks by, the first `heading`, `corners` (the boat's tile where it
+  casts off, where it turns and where it ends, as flat `[x, y, …]`) and `runs` (`[heading, slowed, ticks]`).
+- `sailing/nearby.json`: the plugin's `nearby` entry, the moorings each kind reaches quickest from each
+  patch of sea `patch` tiles a side: `patches` rows of `[px, py, raft ids, skiff ids, sloop ids]`.
+
+The pyramids are drawn like `components/`: zoomed out, a pixel takes the commonest class among its sea
+tiles.
 
 ## Binary format (RTL1)
 

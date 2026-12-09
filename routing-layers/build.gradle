@@ -75,6 +75,13 @@ tasks.named('compileJava') {
         include 'shortestpath/pathfinder/astar/RoutingStaticBuilder.java'
         include 'shortestpath/pathfinder/astar/RoutingCuts.java'
         include 'shortestpath/pathfinder/astar/ComponentLayerWriter.java'
+        // Since plugin #1016 the builder's queue, and the node graph its empty value comes from, are in its test
+        // sources too. A file its main sources still hold is skipped, so no checkout compiles a class twice.
+        include 'shortestpath/pathfinder/IntDeque.java'
+        include 'shortestpath/pathfinder/NodeGraph.java'
+        include 'shortestpath/pathfinder/AbstractNodeKind.java'
+        exclude { element -> !element.directory
+            && unpacked.get().file('src/main/java/' + element.relativePath.pathString).asFile.exists() }
     }
 }
 
