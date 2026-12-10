@@ -29,6 +29,8 @@ import shortestpath.pathfinder.astar.RoutingCuts;
 import shortestpath.pathfinder.astar.RoutingStatic;
 import shortestpath.pathfinder.astar.RoutingStaticBuilder;
 import shortestpath.pathfinder.astar.ShippedComponentLayer;
+import shortestpath.pathfinder.sailing.SailingExport;
+import shortestpath.pathfinder.sailing.SailingMoorings;
 import shortestpath.transport.ResourceLoader;
 import shortestpath.transport.TransportType;
 
@@ -95,8 +97,11 @@ public final class RoutingLayers
 		ShippedComponentLayer.verify(collision, cuts);
 		var transports = ResourceLoader.transports();
 		var banks = ResourceLoader.destinations().get("bank");
-		var built = RoutingStaticBuilder.build(collision, transports, banks == null ? Set.of() : banks, cuts.pairs());
-		var walking = RoutingStaticBuilder.walkingGraph(collision, transports);
+		// The moorings are joined by the sea, as production builds them (AStarRoutingStaticProvider), so islands
+		// reached only by boat are in the search graph, not unreachable
+		Set<Integer> moorings = SailingMoorings.landTiles();
+		var built = RoutingStaticBuilder.build(collision, transports, moorings, banks == null ? Set.of() : banks, cuts.pairs());
+		var walking = RoutingStaticBuilder.walkingGraph(collision, transports, moorings);
 		Export export = export(built.routingStatic, walking, EXPANSE_TILES);
 		// Collision-bearing planes with no walkable tile still get a file, so missing data stays distinct.
 		for (String name : collisionPlanes.keySet())
@@ -150,6 +155,15 @@ public final class RoutingLayers
 		// The colours components.json's `colour` indexes, as components/ draws them.
 		manifest.add("componentPalette", JSON.toJsonTree(ComponentTiles.PALETTE));
 		SortedMap<String, byte[]> files = export.files();
+		// The plugin's sailing layer, when its map has one
+		if (SailingExport.present(collision))
+		{
+			files.putAll(SeaTiles.tiles(collision));
+			files.putAll(SailingExport.files(collision));
+			JsonObject sailing = SailingExport.summary(collision);
+			SeaTiles.describe(sailing);
+			manifest.add("sailing", sailing);
+		}
 		JsonObject checksums = new JsonObject();
 		for (var entry : files.entrySet())
 		{
@@ -481,6 +495,11 @@ public final class RoutingLayers
 			ZipEntry entry;
 			while ((entry = in.getNextEntry()) != null)
 			{
+				// Entries in a directory are layers of other per-tile data (sea/, sailing/), not collision
+				if (entry.getName().contains("/"))
+				{
+					continue;
+				}
 				if (!entry.getName().matches("[0-9]+_[0-9]+"))
 				{
 					throw new IOException("unexpected collision entry " + entry.getName());

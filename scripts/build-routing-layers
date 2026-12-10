@@ -54,6 +54,8 @@ def plugin_planes(plugin_dir, revision):
     planes = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         for name in archive.namelist():
+            if '/' in name:  # a layer of other per-tile data (sea/, sailing/), not collision
+                continue
             x, y = map(int, name.split('_'))
             data = archive.read(name)
             for plane in range(4):

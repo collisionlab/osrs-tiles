@@ -57,6 +57,28 @@ class RoutingPublicationTest(unittest.TestCase):
             (root / 'manifest.json').write_text(json.dumps(manifest))
             self.assertEqual(manifest, verify(root))
 
+    def test_sailing_files_are_listed_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            payload = b'x'
+            files = {'sea-areas/3/0/1.png': payload, 'boat-reach/8/12/30.png': payload, 'sea-wide/8/12/30.png': payload,
+                     'sailing/moorings.json': payload, 'sailing/legs/12.json': payload}
+            for name, data in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes(data)
+            manifest = {'schemaVersion': 3, 'plugin': {'repository': 'Skretzo/shortest-path'},
+                        'files': {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
+            encoded = json.dumps(manifest, separators=(',', ':')).encode()
+            manifest['version'] = hashlib.sha256(encoded).hexdigest()[:24]
+            (root / 'manifest.json').write_text(json.dumps(manifest))
+            self.assertEqual(manifest, verify(root))
+            manifest['files']['sailing/legs/../x.json'] = manifest['files'].pop('sailing/legs/12.json')
+            encoded = json.dumps({k: v for k, v in manifest.items() if k != 'version'}, separators=(',', ':')).encode()
+            manifest['version'] = hashlib.sha256(encoded).hexdigest()[:24]
+            (root / 'manifest.json').write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'invalid routing path'):
+                verify(root)
+
 
 if __name__ == '__main__':
     unittest.main()
