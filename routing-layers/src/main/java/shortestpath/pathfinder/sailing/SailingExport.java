@@ -25,8 +25,7 @@ import shortestpath.sailing.SeaArea;
 /**
  * The plugin's sailing layer as files for the routing layers' viewers (docs/routing-layers.md, "Sailing"): the sea
  * tile by tile ({@link #forEachSeaTile}, which the pyramids draw), {@code sailing/moorings.json}, each mooring's
- * stored legs in {@code sailing/legs/<id>.json}, and the moorings nearest each patch of sea in
- * {@code sailing/nearby.json}. Everything is read from the plugin's own data and classes; nothing is worked out here.
+ * and each mooring's stored legs in {@code sailing/legs/<id>.json}. Everything is read from the plugin's own data and classes; nothing is worked out here.
  * In the plugin's package to read the layer's package-private parts.
  */
 public final class SailingExport
@@ -96,11 +95,10 @@ public final class SailingExport
 		{
 			files.put("sailing/legs/" + mooring.id() + ".json", bytes(legsFrom(mooring, legs)));
 		}
-		files.put("sailing/nearby.json", bytes(nearby(collision, flags)));
 		return files;
 	}
 
-	/** The manifest's summary: counts, the docking range, the nearby patches' size, and each kind's legs. */
+	/** The manifest's summary: counts, the docking range, and each kind's legs. */
 	public static JsonObject summary(CollisionMap collision)
 	{
 		SailingLegs legs = SeaFlags.of(collision).legs();
@@ -117,7 +115,6 @@ public final class SailingExport
 		JsonObject summary = new JsonObject();
 		summary.addProperty("moorings", SailingMoorings.all().size());
 		summary.addProperty("dockingRange", SailingMooring.DOCKING_RANGE);
-		summary.addProperty("patch", SeaFlags.PATCH);
 		summary.addProperty("inputs", SeaFlags.of(collision).inputs());
 		summary.add("legs", counts);
 		JsonArray areas = new JsonArray();
@@ -261,39 +258,6 @@ public final class SailingExport
 	{
 		return (long) (WorldPointUtil.unpackWorldX(to) - WorldPointUtil.unpackWorldX(from)) << 32
 			| (WorldPointUtil.unpackWorldY(to) - WorldPointUtil.unpackWorldY(from)) & 0xFFFFFFFFL;
-	}
-
-	/** The moorings each kind reaches quickest from each patch of sea, by the plugin's {@code nearby} entry. */
-	static JsonObject nearby(CollisionMap collision, SeaFlags flags)
-	{
-		int patch = SeaFlags.PATCH;
-		JsonArray patches = new JsonArray();
-		SplitFlagMap.RegionExtent extent = collision.regionExtent();
-		for (int py = extent.minY * 64 / patch; py < (extent.maxY + 1) * 64 / patch; py++)
-		{
-			for (int px = extent.minX * 64 / patch; px < (extent.maxX + 1) * 64 / patch; px++)
-			{
-				int tile = WorldPointUtil.packWorldPoint(px * patch, py * patch, 0);
-				JsonArray row = new JsonArray();
-				row.add(px);
-				row.add(py);
-				boolean any = false;
-				for (SailingVessel.Kind kind : KINDS)
-				{
-					int[] ids = flags.nearby(kind, tile);
-					any |= ids.length > 0;
-					row.add(JSON.toJsonTree(ids));
-				}
-				if (any) patches.add(row);
-			}
-		}
-		JsonObject out = new JsonObject();
-		out.addProperty("patch", patch);
-		JsonArray kinds = new JsonArray();
-		for (SailingVessel.Kind kind : KINDS) kinds.add(name(kind));
-		out.add("kinds", kinds);
-		out.add("patches", patches);
-		return out;
 	}
 
 	private static void add(JsonArray flat, int packed)

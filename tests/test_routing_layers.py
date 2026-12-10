@@ -62,7 +62,7 @@ class RoutingPublicationTest(unittest.TestCase):
             root = Path(directory)
             payload = b'x'
             files = {'sea-areas/3/0/1.png': payload, 'boat-reach/8/12/30.png': payload, 'sea-wide/8/12/30.png': payload,
-                     'sailing/moorings.json': payload, 'sailing/nearby.json': payload, 'sailing/legs/12.json': payload}
+                     'sailing/moorings.json': payload, 'sailing/legs/12.json': payload}
             for name, data in files.items():
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_bytes(data)

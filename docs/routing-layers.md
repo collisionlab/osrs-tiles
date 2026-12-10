@@ -117,7 +117,7 @@ from far out. The PNGs are 4-bit paletted, about 500 bytes each; cache 2746 has 
 
 When the plugin's collision map has a `sailing/` layer (Skretzo/shortest-path#1016, built by the
 tooling's `sailingData` task), the release adds it for the workbench's sailing layers, and the manifest
-gains `sailing`: the mooring count, the docking range, the nearby patches' size, the layer's `inputs`
+gains `sailing`: the mooring count, the docking range, the layer's `inputs`
 fingerprint, each kind's stored leg count, the restricted areas in the plugin's order, and the classes
 and colours of the three pyramids. The routing graph is built with the moorings' land tiles joined, as
 production builds it (`AStarRoutingStaticProvider`), so islands reached only by boat are in the search
@@ -142,8 +142,6 @@ package to read the package-private parts); nothing is worked out here.
   path: `kind`, `to`, `ticks` at the fastest hull speed, `areas` (a bit per restricted area),
   the turning-weighted `cost` the plugin picks by, the first `heading`, `corners` (the boat's tile where it
   casts off, where it turns and where it ends, as flat `[x, y, …]`) and `runs` (`[heading, slowed, ticks]`).
-- `sailing/nearby.json`: the plugin's `nearby` entry, the moorings each kind reaches quickest from each
-  patch of sea `patch` tiles a side: `patches` rows of `[px, py, raft ids, skiff ids, sloop ids]`.
 
 The pyramids are drawn like `components/`: zoomed out, a pixel takes the commonest class among its sea
 tiles.
