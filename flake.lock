@@ -25,11 +25,11 @@
     "tooling": {
       "flake": false,
       "locked": {
-        "lastModified": 1796677101,
-        "narHash": "sha256-jBiZSYf9mvjeSdJU5FWPwfp1YKid7A94FKJyNCe+Do8=",
+        "lastModified": 1796857921,
+        "narHash": "sha256-x/BCYQ9JoIYhpal+eWzbN7Drflv1BU0jcZWGLnsVahg=",
         "owner": "osrs-pathfinding",
         "repo": "shortest-path-tooling",
-        "rev": "bad5f3dd13d8cb07bb0879b596df89323ce84edc",
+        "rev": "e2cb6e34553e5a2767ad49b544482e59772f465f",
         "type": "github"
       },
       "original": {
