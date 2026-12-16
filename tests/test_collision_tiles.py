@@ -29,6 +29,9 @@ class CollisionTilesTest(unittest.TestCase):
             # Square 50_53: walkable tiles on planes 0 and 2 only; plane 2's last byte is the last
             # byte of the file, so plane 3 is missing entirely (trimmed, not written).
             (squares / '50_53').write_bytes(bitset([bit(0, 1, 2, 0), bit(2, 63, 63, 3)]))
+            # The dumper's sea layer sits beside the squares and is not part of this layer
+            (squares / 'sea').mkdir()
+            (squares / 'sea' / '50_53').write_bytes(b'\1' * 4096)
             source = dict(repository='owner/tooling', rev='abc')
             manifest = script['build'](squares, out, '2740', 'f' * 40, source)
 

@@ -4,7 +4,7 @@
     scripts/collision-tiles SQUARES OUT [--cache-id N] [--commit SHA]
 
 SQUARES is CollisionMapDumper's output: one file per map square, named `<rx>_<ry>`, as in the
-plugin's collision-map.zip. OUT gets one file per map square and plane, at the address the image
+plugin's collision-map.zip, beside other layers' directories (`sea`), which are skipped. OUT gets one file per map square and plane, at the address the image
 tiles use at zoom 8 (`8/<x>/<y>.bin` for plane 0, `p<plane>/8/<x>/<y>.bin` above, with x = rx - 15 and
 y = ry - 19), plus index.json and manifest.json. See docs/tiles.md. Standard library only.
 """
@@ -23,6 +23,9 @@ FLAGS = 4
 # significant bit first, trailing zero bytes dropped. Each plane is a contiguous block.
 PLANE_BYTES = SIZE * SIZE * FLAGS // 8
 NAME = re.compile(r"^(\d+)_(\d+)$")
+# Other layers the dumper writes beside the squares, which this layer leaves out (`sea`: the sea
+# area of each water tile, read by the routing build).
+OTHER_LAYERS = {"sea"}
 
 
 def tile_path(plane: int, x: int, y: int) -> str:
@@ -45,6 +48,8 @@ def build(squares: Path, out: Path, cache_id: str | None, commit: str | None, so
     index: dict[str, str] = {}
     counts = [0] * PLANES
     for file in sorted(squares.iterdir()):
+        if file.is_dir() and file.name in OTHER_LAYERS:
+            continue
         match = NAME.match(file.name)
         if not match:
             raise SystemExit(f"unexpected file {file}")
