@@ -60,7 +60,7 @@ public final class SailingExport
 	{
 		SeaFlags flags = SeaFlags.of(collision);
 		SailingVessel[] vessels = new SailingVessel[KINDS.length];
-		for (SailingVessel.Kind kind : KINDS) vessels[kind.ordinal()] = SailingVessel.of(kind, BoatSpeed.ESTIMATED).fullyFitted();
+		for (SailingVessel.Kind kind : KINDS) vessels[kind.ordinal()] = SailingVessel.of(kind, BoatSpeed.ESTIMATED).withAreas(SeaArea.ALL);
 		SplitFlagMap.RegionExtent extent = collision.regionExtent();
 		for (int ry = extent.minY; ry <= extent.maxY; ry++)
 		{
@@ -177,7 +177,7 @@ public final class SailingExport
 			int bx = WorldPointUtil.unpackWorldX(mooring.berthTile()), by = WorldPointUtil.unpackWorldY(mooring.berthTile());
 			for (SailingVessel.Kind kind : KINDS)
 			{
-				SailingVessel vessel = SailingVessel.of(kind, BoatSpeed.ESTIMATED).fullyFitted();
+				SailingVessel vessel = SailingVessel.of(kind, BoatSpeed.ESTIMATED).withAreas(SeaArea.ALL);
 				char[] box = new char[side * side];
 				java.util.Arrays.fill(box, '0');
 				for (int tile : flags.castOff(mooring, vessel))
